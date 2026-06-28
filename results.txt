@@ -1,0 +1,265 @@
+Appeal
+
+curl -s -X POST "http://localhost:8000/appeal" \
+  -H "Content-Type: application/json" \
+  -d '{"post_id": "505c5cad-fe87-470d-b955-f1151b1e8bf0", "appeal_reason": "This is my writing style, which is formal and hence has less flair. My post was certainly written by me"}' \
+  | python3 -m json.tool
+
+
+{
+    "appeal_author_id": "U004",
+    "appeal_id": "6816516a-c07b-404d-8834-2bc1f3894df5",
+    "appeal_reason": "This is my writing style, which is formal and hence has less flair. My post was certainly written by me",
+    "created": "2026-06-28T21:48:29.713338+00:00",
+    "post_id": "0611e36d-ffb6-4bd5-badd-fb9ac43b7689",
+    "status": "Under Review",
+    "updated": "2026-06-28T21:48:29.713338+00:00"
+}
+
+Posts
+
+curl -s -X POST http://localhost:8000/post \
+  -H "Content-Type: application/json" \
+  -d '{
+    "creator_id": "U001",
+    "content": "Artificial intelligence represents a transformative paradigm shift in modern society. It is important to note that while the benefits of AI are numerous, it is equally essential to consider the ethical implications. Furthermore, stakeholders across various sectors must collaborate to ensure responsible deployment."
+  }' | python3 -m json.tool
+
+
+{
+    "confidence_score": 0.8,
+    "explanation": "Our system found that your text has a formal tone and uses certain phrases that are often seen in AI-generated content, which might make it seem less personal and less specific than something written by a human. If you believe this is incorrect, you can appeal the decision in the Appeals tab.",
+    "llm_score": 0.8,
+    "post_content": "Artificial intelligence represents a transformative paradigm shift in modern society. It is important to note that while the benefits of AI are numerous, it is equally essential to consider the ethical implications. Furthermore, stakeholders across various sectors must collaborate to ensure responsible deployment.",
+    "post_id": "754918aa-3356-4230-9293-103b23f924f7",
+    "statistical_score": 0.6561046511627906,
+    "stylometric_score": 0.6240074320362445,
+    "transp_label": "Likely AI"
+}
+
+
+curl -s -X POST http://localhost:8000/post \
+  -H "Content-Type: application/json" \
+  -d $'{
+    "creator_id": "U002",
+    "content": "ok so i finally tried that new ramen place downtown and honestly? underwhelming. the broth was fine but they put WAY too much sodium in it and i was thirsty for like three hours after. my friend got the spicy version and said it was better. probably won\'t go back unless someone drags me there"
+  }' | python3 -m json.tool
+
+{
+    "confidence_score": 0.2,
+    "explanation": "Our system found that your writing style, which includes personal touches and conversational language, suggests that a human wrote the text - things like using colloquial expressions really helped to give it that personal feel. If you believe this is incorrect, you can appeal the decision in the Appeals tab.",
+    "llm_score": 0.2,
+    "post_content": "ok so i finally tried that new ramen place downtown and honestly? underwhelming. the broth was fine but they put WAY too much sodium in it and i was thirsty for like three hours after. my friend got the spicy version and said it was better. probably won't go back unless someone drags me there",
+    "post_id": "6af77b7e-1b24-4e7c-b292-fbf99bc4c219",
+    "statistical_score": 0.5,
+    "stylometric_score": 0.5,
+    "transp_label": "Likely Human"
+}
+
+
+curl -s -X POST http://localhost:8000/post \
+  -H "Content-Type: application/json" \
+  -d '{
+    "creator_id": "U003",
+    "content": "The relationship between monetary policy and asset price inflation has been extensively studied in the literature. Central banks face a fundamental tension between their mandate for price stability and the unintended consequences of prolonged low interest rates on equity and real estate valuations."
+  }' | python3 -m json.tool
+
+
+{
+    "confidence_score": 0.8,
+    "explanation": "Our system found that your text has a formal and technical tone, with specialized vocabulary and concepts that are often characteristic of AI-generated writing, which might have led to this detection result. The writing style also appears to be quite consistent, lacking the variability that is typically found in human writing, If you believe this is incorrect, you can appeal the decision in the Appeals tab.",
+    "llm_score": 0.8,
+    "post_content": "The relationship between monetary policy and asset price inflation has been extensively studied in the literature. Central banks face a fundamental tension between their mandate for price stability and the unintended consequences of prolonged low interest rates on equity and real estate valuations.",
+    "post_id": "f820e9e4-04d5-4533-8d9f-b3528e0c391f",
+    "statistical_score": 0.6191860465116279,
+    "stylometric_score": 0.638224437532464,
+    "transp_label": "Likely AI"
+}
+
+
+curl -s -X POST http://localhost:8000/post \
+  -H "Content-Type: application/json" \
+  -d $'{
+    "creator_id": "U004",
+    "content": "I\'ve been thinking a lot about remote work lately. There are genuine tradeoffs — flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type."
+  }' | python3 -m json.tool
+
+
+-H "Content-Type: application/json" \                       
+  -d $'{
+    "creator_id": "U004",
+    "content": "I\'ve been thinking a lot about remote work lately. There are genuine tradeoffs — flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type."
+  }' | python3 -m json.tool
+
+{
+    "confidence_score": 0.7,
+    "explanation": "Our system found that your text has a well-organized argument and explores relatable ideas, but the writing style seems a bit formal and lacks a personal touch, which might suggest the involvement of AI assistance. If you believe this is incorrect, you can appeal the decision in the Appeals tab.",
+    "llm_score": 0.7,
+    "post_content": "I've been thinking a lot about remote work lately. There are genuine tradeoffs \u2014 flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type.",
+    "post_id": "0611e36d-ffb6-4bd5-badd-fb9ac43b7689",
+    "statistical_score": 0.3291666666666666,
+    "stylometric_score": 0.6224765626699584,
+    "transp_label": "Likely AI"
+}
+
+
+Audit log
+
+curl -s -X GET http://localhost:8000/postLog \
+  -H "Content-Type: application/json" \ | python3 -m json.tool  Before appeal
+
+[
+    {
+        "appeal_created": null,
+        "appeal_id": null,
+        "appeal_reason": null,
+        "appeal_status": null,
+        "appeal_updated": null,
+        "audit_id": "022c656a-c4e8-4db2-83b5-d3ddea59ca8a",
+        "confidence_score": null,
+        "created": "2026-06-28T21:43:17.914276+00:00",
+        "post_content": "ok so i finally tried that new ramen place downtown and honestly? underwhelming. the broth was fine but they put WAY too much sodium in it and i was thirsty for like three hours after. my friend got the spicy version and said it was better. probably won't go back unless someone drags me there",
+        "transp_label": "Likely Human"
+    },
+    {
+        "appeal_created": null,
+        "appeal_id": null,
+        "appeal_reason": null,
+        "appeal_status": null,
+        "appeal_updated": null,
+        "audit_id": "79b97cfc-8ba2-448e-be6b-6aa31a6bffb6",
+        "confidence_score": null,
+        "created": "2026-06-28T21:42:20.371601+00:00",
+        "post_content": "The relationship between monetary policy and asset price inflation has been extensively studied in the literature. Central banks face a fundamental tension between their mandate for price stability and the unintended consequences of prolonged low interest rates on equity and real estate valuations.",
+        "transp_label": "Likely AI"
+    },
+    {
+        "appeal_created": null,
+        "appeal_id": null,
+        "appeal_reason": null,
+        "appeal_status": null,
+        "appeal_updated": null,
+        "audit_id": "f36f3f72-3471-4c4e-bb51-dbb8beacee21",
+        "confidence_score": null,
+        "created": "2026-06-28T21:41:20.568438+00:00",
+        "post_content": "I've been thinking a lot about remote work lately. There are genuine tradeoffs \u2014 flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type.",
+        "transp_label": "Likely AI"
+    },
+    {
+        "appeal_created": null,
+        "appeal_id": null,
+        "appeal_reason": null,
+        "appeal_status": null,
+        "appeal_updated": null,
+        "audit_id": "cc37a493-1576-42a5-8122-1818738d7c66",
+        "confidence_score": null,
+        "created": "2026-06-28T21:40:39.712169+00:00",
+        "post_content": "Artificial intelligence represents a transformative paradigm shift in modern society. It is important to note that while the benefits of AI are numerous, it is equally essential to consider the ethical implications. Furthermore, stakeholders across various sectors must collaborate to ensure responsible deployment.",
+        "transp_label": "Likely AI"
+    }
+]
+
+After appeal
+
+[
+    {
+        "appeal_created": "2026-06-28T21:48:29.713338+00:00",
+        "appeal_id": "6816516a-c07b-404d-8834-2bc1f3894df5",
+        "appeal_reason": "This is my writing style, which is formal and hence has less flair. My post was certainly written by me",
+        "appeal_status": "Under Review",
+        "appeal_updated": "2026-06-28T21:48:29.713338+00:00",
+        "audit_id": "39d39e6b-7db2-4032-8337-e6f381d35041",
+        "confidence_score": null,
+        "created": "2026-06-28T21:48:29.714929+00:00",
+        "post_content": "I've been thinking a lot about remote work lately. There are genuine tradeoffs \u2014 flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type.",
+        "transp_label": "Likely AI"
+    },
+    {
+        "appeal_created": null,
+        "appeal_id": null,
+        "appeal_reason": null,
+        "appeal_status": null,
+        "appeal_updated": null,
+        "audit_id": "022c656a-c4e8-4db2-83b5-d3ddea59ca8a",
+        "confidence_score": null,
+        "created": "2026-06-28T21:43:17.914276+00:00",
+        "post_content": "ok so i finally tried that new ramen place downtown and honestly? underwhelming. the broth was fine but they put WAY too much sodium in it and i was thirsty for like three hours after. my friend got the spicy version and said it was better. probably won't go back unless someone drags me there",
+        "transp_label": "Likely Human"
+    },
+    {
+        "appeal_created": null,
+        "appeal_id": null,
+        "appeal_reason": null,
+        "appeal_status": null,
+        "appeal_updated": null,
+        "audit_id": "79b97cfc-8ba2-448e-be6b-6aa31a6bffb6",
+        "confidence_score": null,
+        "created": "2026-06-28T21:42:20.371601+00:00",
+        "post_content": "The relationship between monetary policy and asset price inflation has been extensively studied in the literature. Central banks face a fundamental tension between their mandate for price stability and the unintended consequences of prolonged low interest rates on equity and real estate valuations.",
+        "transp_label": "Likely AI"
+    },
+    {
+        "appeal_created": "2026-06-28T21:48:29.713338+00:00",
+        "appeal_id": "6816516a-c07b-404d-8834-2bc1f3894df5",
+        "appeal_reason": "This is my writing style, which is formal and hence has less flair. My post was certainly written by me",
+        "appeal_status": "Under Review",
+        "appeal_updated": "2026-06-28T21:48:29.713338+00:00",
+        "audit_id": "f36f3f72-3471-4c4e-bb51-dbb8beacee21",
+        "confidence_score": null,
+        "created": "2026-06-28T21:41:20.568438+00:00",
+        "post_content": "I've been thinking a lot about remote work lately. There are genuine tradeoffs \u2014 flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type.",
+        "transp_label": "Likely AI"
+    },
+    {
+        "appeal_created": null,
+        "appeal_id": null,
+        "appeal_reason": null,
+        "appeal_status": null,
+        "appeal_updated": null,
+        "audit_id": "cc37a493-1576-42a5-8122-1818738d7c66",
+        "confidence_score": null,
+        "created": "2026-06-28T21:40:39.712169+00:00",
+        "post_content": "Artificial intelligence represents a transformative paradigm shift in modern society. It is important to note that while the benefits of AI are numerous, it is equally essential to consider the ethical implications. Furthermore, stakeholders across various sectors must collaborate to ensure responsible deployment.",
+        "transp_label": "Likely AI"
+    }
+]
+
+
+Get post id for appeal
+
+0611e36d-ffb6-4bd5-badd-fb9ac43b7689
+
+curl -s -X GET "http://localhost:8000/posts" \ 
+  -H "Content-Type: application/json" \ 
+  -d '{"creator_name": "Priyanka Adepalli"}' \  | python3 -m json.tool 
+
+
+Certification       
+
+curl -s -X POST http://localhost:8000/prov_certificate \
+  -H "Content-Type: application/json" \
+  -d '{"id": "U001", "name": "Alice Chen", "dob": "1985-03-12", "ssn": "123-45-6789", "age": 41}' | python3 -m json.tool       
+
+
+{
+    "certificate_id": "ebad5417-96d7-4973-a238-5ca5d4415a7e",
+    "created": "2026-06-28T21:50:05.241068+00:00",
+    "creator_id": "U001",
+    "status": "Active",
+    "success": true
+}
+
+
+Post
+curl -s -X POST http://localhost:8000/post \
+  -H "Content-Type: application/json" \
+  -d '{
+    "creator_id": "U001",
+    "content": "Anime these days aren't focusing on the things that leave viewers in awe; they are basically optimizing for good looking characters and art, using old romantic tropes and flashy action sequences."
+  }' | python3 -m json.tool
+
+{
+    "post_content": "Anime these days aren't focusing on the things that leave viewers in awe; they are basically optimizing for good looking characters and art, using old romantic tropes and flashy action sequences.",
+    "post_id": "e18ec040-32c7-4c04-8df7-5f87a516d7e5",
+    "transp_label": "Verified"
+}

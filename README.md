@@ -512,7 +512,7 @@ A user can apply for a certificate to verify their identity as a human creator. 
 
 Required fields: `id`, `name`, `dob`, `address`, `ssn`
 
-There are 5 pre-seeded mock users in the database. Verification matches `id`, `name`, `dob`, and `ssn`. If a match is found and no certificate exists, one is created with status `"Active"`.
+There are 5 mock users in the database. Verification matches `id`, `name`, `dob`, and `ssn`. If a match is found and no certificate exists, one is created with status `"Active"`.
 
 Certificate data model:
 ```
@@ -522,8 +522,6 @@ certificate_id, creator_id, created, updated, status
 `POST /prov_certificate`
 
     User submits identity details → POST /prov_certificate → matches against mock DB → creates certificate record → updates creator as certified → returns success/failure
-
-
 
 #### Example Certification request and post with certification     
 

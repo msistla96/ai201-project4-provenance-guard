@@ -214,7 +214,7 @@ Post: AI generated post
         "content": "Artificial intelligence represents a transformative paradigm shift in modern society. It is important to note that while the benefits of AI are numerous, it is equally essential to consider the ethical implications. Furthermore, stakeholders across various sectors must collaborate to ensure responsible deployment."
     }' | python3 -m json.tool
 
-Response:
+Response
 
     {
         "confidence_score": 0.8,
@@ -238,7 +238,8 @@ Post: Human generated post
         "content": "ok so i finally tried that new ramen place downtown and honestly? underwhelming. the broth was fine but they put WAY too much sodium in it and i was thirsty for like three hours after. my friend got the spicy version and said it was better. probably won\'t go back unless someone drags me there"
     }' | python3 -m json.tool
 
-Response:
+Response
+
     {
         "confidence_score": 0.2,
         "explanation": "Our system found that your writing style, which includes personal touches and conversational language, suggests that a human wrote the text - things like using colloquial expressions really helped to give it that personal feel. If you believe this is incorrect, you can appeal the decision in the Appeals tab.",
@@ -250,7 +251,7 @@ Response:
         "transp_label": "Likely Human"
     }
 
-    The confidence score is mixed here; The LLM is more accurate here and the other two signals choose to be on the borderline as casual text in this case scores similar to AI generated text due to varied punctuation, word length, burstiness etc and hence the LLM gets an extra voting right.
+The confidence score is mixed here; The LLM is more accurate here and the other two signals choose to be on the borderline as casual text in this case scores similar to AI generated text due to varied punctuation, word length, burstiness etc and hence the LLM gets an extra voting right.
 
 
 Post: Formal Human post - Looks like AI
@@ -275,7 +276,7 @@ Response
         "transp_label": "Likely AI"
     }
 
-    All three signals are fooled by formal human writing and rightly so; this is a known issue and marking it as Uncertain is harder.
+All three signals are fooled by formal human writing and rightly so; this is a known issue and marking it as Uncertain is harder.
 
 Post: AI + human generated post
 
@@ -284,6 +285,8 @@ Post: AI + human generated post
         "creator_id": "U004",
         "content": "I\'ve been thinking a lot about remote work lately. There are genuine tradeoffs — flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type."
     }' | python3 -m json.tool
+
+Response
 
     {
         "confidence_score": 0.7,
@@ -296,7 +299,7 @@ Post: AI + human generated post
         "transp_label": "Likely AI"
     }
    
-   The statistical score here interestingly disagrees with the others; it detects that it's written by a human possibly because of punctuation variety and shorter text. The stylometric score remains highs due to the general formal tone. 
+The statistical score here interestingly disagrees with the others; it detects that it's written by a human possibly because of punctuation variety and shorter text. The stylometric score remains highs due to the general formal tone. 
 
 
 ### Appeals Workflow

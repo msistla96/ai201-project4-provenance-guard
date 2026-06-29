@@ -1,57 +1,64 @@
 import pytest
+import asyncio
 import importlib
+from datetime import datetime, timezone
+import db
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
+def tmp_db(tmp_path, monkeypatch):
     db_path = str(tmp_path / "test.db")
     monkeypatch.setenv("DB_PATH", db_path)
-    import db as db_mod
-    importlib.reload(db_mod)
-    db_mod.init_db()
-    import app as app_mod
-    importlib.reload(app_mod)
-    app_mod.app.config["TESTING"] = True
-    app_mod.limiter.enabled = False
-    with app_mod.app.test_client() as c:
-        yield c
+    importlib.reload(db)
+    db.init_db()
+    yield db_path
 
-def test_post_log_creates_entry(client):
-    resp = client.post("/postLog", json={"post_id": "p1", "user_id": "u1", "transp_label": "Likely AI"})
-    assert resp.status_code == 201
-    data = resp.get_json()
-    assert "audit_id" in data
-    assert "created" in data
+def insert_post(post_id, creator_id="user-1"):
+    conn = db.get_db()
+    now = datetime.now(timezone.utc).isoformat()
+    conn.execute(
+        "INSERT INTO creators (creator_id, creator_name) VALUES (?, ?) ON CONFLICT DO NOTHING",
+        (creator_id, creator_id)
+    )
+    conn.execute(
+        """INSERT INTO posts (post_id, creator_id, created, updated, transp_label, content)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (post_id, creator_id, now, now, "Likely AI", "test content")
+    )
+    conn.commit()
+    conn.close()
 
-def test_get_log_returns_written_entry(client):
-    client.post("/postLog", json={"post_id": "p1", "transp_label": "Likely AI", "ensemble_score": 0.8})
-    resp = client.get("/postLog")
-    assert resp.status_code == 200
-    logs = resp.get_json()
+def test_write_log_inserts_entry(tmp_db):
+    import audit
+    insert_post("p1")
+    asyncio.run(audit.write_log("p1"))
+    conn = db.get_db()
+    row = conn.execute("SELECT * FROM audit_logs WHERE post_id = ?", ("p1",)).fetchone()
+    conn.close()
+    assert row is not None
+    assert row["post_id"] == "p1"
+    assert row["audit_id"] is not None
+
+def test_get_recent_logs_returns_entries(tmp_db):
+    import audit
+    insert_post("p1")
+    asyncio.run(audit.write_log("p1"))
+    logs = audit.get_recent_logs()
     assert len(logs) == 1
-    assert logs[0]["audit_data"]["post_id"] == "p1"
-    assert logs[0]["audit_data"]["transp_label"] == "Likely AI"
+    assert logs[0]["audit_id"] is not None
 
-def test_get_log_returns_at_most_10(client):
+def test_get_recent_logs_returns_at_most_10(tmp_db):
+    import audit
     for i in range(12):
-        client.post("/postLog", json={"post_id": f"p{i}"})
-    resp = client.get("/postLog")
-    assert resp.status_code == 200
-    assert len(resp.get_json()) == 10
+        insert_post(f"p{i}", f"user-{i}")
+        asyncio.run(audit.write_log(f"p{i}"))
+    logs = audit.get_recent_logs()
+    assert len(logs) == 10
 
-def test_get_log_ordered_most_recent_first(client):
+def test_get_recent_logs_ordered_most_recent_first(tmp_db):
+    import audit
     for i in range(3):
-        client.post("/postLog", json={"post_id": f"p{i}", "seq": i})
-    logs = client.get("/postLog").get_json()
-    seqs = [l["audit_data"]["seq"] for l in logs]
-    assert seqs == sorted(seqs, reverse=True)
-
-def test_post_log_missing_body_returns_error(client):
-    resp = client.post("/postLog", data="", content_type="application/json")
-    assert resp.status_code == 400
-
-def test_audit_data_nested_payload_round_trips(client):
-    payload = {"post_id": "px", "scores": {"llm": 0.85, "heuristic": 0.7}, "tags": ["ai", "poem"]}
-    client.post("/postLog", json=payload)
-    logs = client.get("/postLog").get_json()
-    assert logs[0]["audit_data"]["scores"]["llm"] == 0.85
-    assert logs[0]["audit_data"]["tags"] == ["ai", "poem"]
+        insert_post(f"p{i}", f"user-{i}")
+        asyncio.run(audit.write_log(f"p{i}"))
+    logs = audit.get_recent_logs()
+    dates = [l["created"] for l in logs]
+    assert dates == sorted(dates, reverse=True)

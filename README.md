@@ -400,7 +400,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": null,
         "appeal_updated": null,
         "audit_id": "022c656a-c4e8-4db2-83b5-d3ddea59ca8a",
-        "confidence_score": null,
+        "confidence_score": 0.2,
         "created": "2026-06-28T21:43:17.914276+00:00",
         "post_content": "ok so i finally tried that new ramen place downtown and honestly? underwhelming. the broth was fine but they put WAY too much sodium in it and i was thirsty for like three hours after. my friend got the spicy version and said it was better. probably won't go back unless someone drags me there",
         "transp_label": "Likely Human"
@@ -412,7 +412,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": null,
         "appeal_updated": null,
         "audit_id": "79b97cfc-8ba2-448e-be6b-6aa31a6bffb6",
-        "confidence_score": null,
+        "confidence_score": 0.8,
         "created": "2026-06-28T21:42:20.371601+00:00",
         "post_content": "The relationship between monetary policy and asset price inflation has been extensively studied in the literature. Central banks face a fundamental tension between their mandate for price stability and the unintended consequences of prolonged low interest rates on equity and real estate valuations.",
         "transp_label": "Likely AI"
@@ -424,7 +424,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": null,
         "appeal_updated": null,
         "audit_id": "f36f3f72-3471-4c4e-bb51-dbb8beacee21",
-        "confidence_score": null,
+        "confidence_score": 0.7,
         "created": "2026-06-28T21:41:20.568438+00:00",
         "post_content": "I've been thinking a lot about remote work lately. There are genuine tradeoffs \u2014 flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type.",
         "transp_label": "Likely AI"
@@ -436,7 +436,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": null,
         "appeal_updated": null,
         "audit_id": "cc37a493-1576-42a5-8122-1818738d7c66",
-        "confidence_score": null,
+        "confidence_score": 0.8,
         "created": "2026-06-28T21:40:39.712169+00:00",
         "post_content": "Artificial intelligence represents a transformative paradigm shift in modern society. It is important to note that while the benefits of AI are numerous, it is equally essential to consider the ethical implications. Furthermore, stakeholders across various sectors must collaborate to ensure responsible deployment.",
         "transp_label": "Likely AI"
@@ -451,7 +451,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": "Under Review",
         "appeal_updated": "2026-06-28T21:48:29.713338+00:00",
         "audit_id": "39d39e6b-7db2-4032-8337-e6f381d35041",
-        "confidence_score": null,
+        "confidence_score": 0.7,
         "created": "2026-06-28T21:48:29.714929+00:00",
         "post_content": "I've been thinking a lot about remote work lately. There are genuine tradeoffs \u2014 flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type.",
         "transp_label": "Likely AI"
@@ -463,7 +463,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": null,
         "appeal_updated": null,
         "audit_id": "022c656a-c4e8-4db2-83b5-d3ddea59ca8a",
-        "confidence_score": null,
+        "confidence_score": 0.2,
         "created": "2026-06-28T21:43:17.914276+00:00",
         "post_content": "ok so i finally tried that new ramen place downtown and honestly? underwhelming. the broth was fine but they put WAY too much sodium in it and i was thirsty for like three hours after. my friend got the spicy version and said it was better. probably won't go back unless someone drags me there",
         "transp_label": "Likely Human"
@@ -475,7 +475,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": null,
         "appeal_updated": null,
         "audit_id": "79b97cfc-8ba2-448e-be6b-6aa31a6bffb6",
-        "confidence_score": null,
+        "confidence_score": 0.8,
         "created": "2026-06-28T21:42:20.371601+00:00",
         "post_content": "The relationship between monetary policy and asset price inflation has been extensively studied in the literature. Central banks face a fundamental tension between their mandate for price stability and the unintended consequences of prolonged low interest rates on equity and real estate valuations.",
         "transp_label": "Likely AI"
@@ -487,7 +487,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": "Under Review",
         "appeal_updated": "2026-06-28T21:48:29.713338+00:00",
         "audit_id": "f36f3f72-3471-4c4e-bb51-dbb8beacee21",
-        "confidence_score": null,
+        "confidence_score": 0.7,
         "created": "2026-06-28T21:41:20.568438+00:00",
         "post_content": "I've been thinking a lot about remote work lately. There are genuine tradeoffs \u2014 flexibility and no commute on one side, isolation and blurred work-life boundaries on the other. Studies show productivity varies widely by individual and role type.",
         "transp_label": "Likely AI"
@@ -499,7 +499,7 @@ curl -s -X GET http://localhost:8000/postLog \
         "appeal_status": null,
         "appeal_updated": null,
         "audit_id": "cc37a493-1576-42a5-8122-1818738d7c66",
-        "confidence_score": null,
+        "confidence_score": 0.8,
         "created": "2026-06-28T21:40:39.712169+00:00",
         "post_content": "Artificial intelligence represents a transformative paradigm shift in modern society. It is important to note that while the benefits of AI are numerous, it is equally essential to consider the ethical implications. Furthermore, stakeholders across various sectors must collaborate to ensure responsible deployment.",
         "transp_label": "Likely AI"
@@ -674,15 +674,27 @@ flowchart TD
 ### AI Tool Plan
 
 #### Detection signals
-I used Claude Code to generate `heuristics_guardrail`, `llm_guardrail`, `statistical_guardrail` by providing each section from `planning.md`. Over the course of testing with 4 sample posts, I had to modify the files several times for the metrics, ensemble voting and thresholds. I used Claude to help me identify issues during these tests and generic ways to combine my scores. Based on my tests I modified thresholds, score combination for each signal and used a mix of majority voting and weighted voting for the final confidence scoring.
+I used Claude Code to generate `heuristics_guardrail`, `llm_guardrail`, `statistical_guardrail` by providing each section from `planning.md`. 
+
+Over the course of testing with 4 sample posts, I had to modify the files several times for the metrics, ensemble voting and thresholds. I used Claude to help me identify issues during these tests and generic ways to combine my scores. 
+
+Based on my tests I modified thresholds, score combination for each signal and used a mix of majority voting and weighted voting for the final confidence scoring.
 
 #### Appeals, Certification and Flask app workflows
 I used Claude Code to generate `appeals.py`, `db.py`, `app.py`, `provenance_certification.py` by providing Data models for Appeals, Certificate, Creator, Posts, Audit and the Architecture diagram from `planning.md`. 
+
 I additionally had it generate some tests as well. 
 During my testing, I had to modify the Data models to allow for joins with other tables in order to reduce the amount of data stored and limit to showing certain data through joins. Since the amount of data is small, this choice worked better for fast responses.
 (In production, Normalized data can make expensive joins when data grows)
+
 I also added error handling for the app as Claude Code did not add this consistently across all API endpoints.
 I also had Claude Code setup database writes to be asynchronous so that the main request was not constantly waiting for this.
+
+### Spec Reflections
+
+- By setting up the app early to test the first detection signal, this allowed me to test my signal thresholds and validate that the app flow was working. 
+This provided confidence in the overall flow and made it easier to make changes iteratively. This was one of the merits of the specification.
+- Using Test Driven development when testing all detection signals allowed me to calibrate my thresholds, figure out which signals worked and which didn't. This diverged from the specification in terms of having to go back to my planning and significantly redo some of the metrics that was used. This was a lesson to keep the initial signal detection simple so that iterating is easier later on, as calibration required results from testing.
 
 ### Limitations
 

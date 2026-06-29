@@ -1,10 +1,10 @@
 import uuid
-import asyncio
 from datetime import datetime, timezone
+from flask import jsonify
 from db import get_db
 from audit import write_log
 
-def create_appeal(post_id: str, appeal_reason: str) -> dict:
+async def create_appeal(post_id: str, appeal_reason: str) -> dict:
     appeal_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
     conn = get_db()
@@ -33,7 +33,7 @@ def create_appeal(post_id: str, appeal_reason: str) -> dict:
         "appeal_reason": appeal_reason
     }
 
-    asyncio.run(write_log(post_id))
+    await write_log(post_id)
     return appeal_data
 
 def get_appeals(username: str) -> list:

@@ -352,11 +352,13 @@ Number of users × per user request/day = 100 × 40 = 400 per day.
 
 #### Example of a rate limited request
 
-for i in $(seq 1 12); do
-  curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8000/post \
-    -H "Content-Type: application/json" \
-    -d '{"content": "This is a test submission for rate limit testing purposes only.", "creator_id": "U001"}'
-    
+Sample Request to trigger Flask's rate limiter
+
+    for i in $(seq 1 12); do
+      curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8000/post \
+        -H "Content-Type: application/json" \
+        -d '{"content": "This is a test submission for rate limit testing purposes only.", "creator_id": "U001"}'
+        
 Response
 
     done
@@ -396,8 +398,8 @@ appeal_id, appeal_created, appeal_updated, appeal_status, appeal_reason
 
 Request
 
-curl -s -X GET http://localhost:8000/postLog \
-  -H "Content-Type: application/json" \ | python3 -m json.tool
+    curl -s -X GET http://localhost:8000/postLog \
+      -H "Content-Type: application/json" \ | python3 -m json.tool
 
 Response
 
@@ -539,56 +541,56 @@ certificate_id, creator_id, created, updated, status
 
 Request
 
-curl -s -X POST http://localhost:8000/prov_certificate \
-  -H "Content-Type: application/json" \
-  -d '{"id": "U001", "name": "Alice Chen", "dob": "1985-03-12", "ssn": "123-45-6789", "age": 41}' | python3 -m json.tool       
+    curl -s -X POST http://localhost:8000/prov_certificate \
+      -H "Content-Type: application/json" \
+      -d '{"id": "U001", "name": "Alice Chen", "dob": "1985-03-12", "ssn": "123-45-6789", "age": 41}' | python3 -m json.tool       
 
 Response
 
-{
-    "certificate_id": "ebad5417-96d7-4973-a238-5ca5d4415a7e",
-    "created": "2026-06-28T21:50:05.241068+00:00",
-    "creator_id": "U001",
-    "status": "Active",
-    "success": true
-}
+    {
+        "certificate_id": "ebad5417-96d7-4973-a238-5ca5d4415a7e",
+        "created": "2026-06-28T21:50:05.241068+00:00",
+        "creator_id": "U001",
+        "status": "Active",
+        "success": true
+    }
 
 
 ##### Post as a certified creator
 
 Request
 
-curl -s -X POST http://localhost:8000/post \
-  -H "Content-Type: application/json" \
-  -d '{
-    "creator_id": "U001",
-    "content": "Anime these days aren't focusing on the things that leave viewers in awe; they are basically optimizing for good looking characters and art, using old romantic tropes and flashy action sequences."
-  }' | python3 -m json.tool
+    curl -s -X POST http://localhost:8000/post \
+      -H "Content-Type: application/json" \
+      -d '{
+        "creator_id": "U001",
+        "content": "Anime these days aren't focusing on the things that leave viewers in awe; they are basically optimizing for good looking characters and art, using old romantic tropes and flashy action sequences."
+      }' | python3 -m json.tool
 
 Response
 
-{
-    "post_content": "Anime these days aren't focusing on the things that leave viewers in awe; they are basically optimizing for good looking characters and art, using old romantic tropes and flashy action sequences.",
-    "post_id": "e18ec040-32c7-4c04-8df7-5f87a516d7e5",
-    "transp_label": "Verified"
-}
+    {
+        "post_content": "Anime these days aren't focusing on the things that leave viewers in awe; they are basically optimizing for good looking characters and art, using old romantic tropes and flashy action sequences.",
+        "post_id": "e18ec040-32c7-4c04-8df7-5f87a516d7e5",
+        "transp_label": "Verified"
+    }
 
 ### Data model
 
-## User backend
+#### User backend
 
 ```
 creators: creator_id, creator_name, creator_age, creator_dob, creator_ssn,
            creator_certified, creator_certification_id
 ```
 
-## Appeal backend
+#### Appeal backend
 
 ```
 appeals: appeal_id, post_id, appeal_author_id, created, updated, status, appeal_reason
 ```
 
-## Content submission
+#### Content submission
 
 ```
 posts: post_id, creator_id, certification_id, created, updated,
@@ -596,7 +598,7 @@ posts: post_id, creator_id, certification_id, created, updated,
        transp_label, decision_details, content
 ```
 
-## Certification process
+#### Certification process
 
 ```
 certificates: certificate_id, creator_id, created, updated, status
@@ -609,7 +611,7 @@ audit_logs: audit_id, created, post_id
 ```
 (Joined with posts and appeals at query time for the `/postLog` response.)
 
-### Architecture
+## Architecture
 
 ```mermaid
 flowchart TD

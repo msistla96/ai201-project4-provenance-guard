@@ -604,14 +604,14 @@ posts: post_id, creator_id, certification_id, created, updated,
 certificates: certificate_id, creator_id, created, updated, status
 ```
 
-## Audit process
+### Audit process
 
 ```
 audit_logs: audit_id, created, post_id
 ```
 (Joined with posts and appeals at query time for the `/postLog` response.)
 
-## Architecture
+### Architecture
 
 ```mermaid
 flowchart TD

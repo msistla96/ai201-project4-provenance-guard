@@ -1,6 +1,5 @@
 import uuid
 import json
-import asyncio
 from datetime import datetime, timezone
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -18,6 +17,7 @@ load_dotenv()
 
 app = Flask(__name__)
 CORS(app)
+#app.json.sort_keys = False
 limiter.init_app(app)
 
 db.init_db()
@@ -35,7 +35,7 @@ def login():
 @app.route("/post", methods=["POST"])
 @limiter.limit("5 per hour; 40 per day; 400 per day",
                key_func=lambda: (request.json or {}).get("creator_id", ""))
-def submit_post():
+async def submit_post():
     data = request.json
     creator_id = data.get("creator_id")
     content = data.get("content")
@@ -49,7 +49,7 @@ def submit_post():
     llm_score = None
     stylometric_score = None
     statistical_score = None
-    ensemble_score = None
+    confidence_score = None
     transp_label = "Verified" if cert_row else None
     decision_details = None
     transp_explanation = None
@@ -69,13 +69,13 @@ def submit_post():
            statistical_score, confidence_score, transp_label, decision_details, content)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (post_id, creator_id, certification_id, now, now, llm_score, stylometric_score,
-         statistical_score, ensemble_score, transp_label,
+         statistical_score, confidence_score, transp_label,
          decision_details, content)
     )
     conn.commit()
     conn.close()
 
-    asyncio.run(audit.write_log(post_id))
+    await audit.write_log(post_id)
     if not cert_row:
         return jsonify({
             "post_id": post_id,
@@ -120,13 +120,13 @@ def get_user_posts():
 
 
 @app.route("/appeal", methods=["POST"])
-def create_appeal():
+async def create_appeal():
     data = request.get_json()
     post_id = data.get("post_id")
     appeal_reason = data.get("appeal_reason")
     if not post_id or not appeal_reason:
         return jsonify({"error": "post_id and appeal_reason required"}), 400
-    result = appeals.create_appeal(post_id, appeal_reason)
+    result = await appeals.create_appeal(post_id, appeal_reason)
     return jsonify(result), 201
 
 @app.route("/appeal", methods=["GET"])

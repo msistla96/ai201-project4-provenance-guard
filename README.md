@@ -316,21 +316,23 @@ This is a separate workflow triggered by a user who disagrees with their post's 
 
 #### Example of an appeal
 
-curl -s -X POST "http://localhost:8000/appeal" \
-  -H "Content-Type: application/json" \
-  -d '{"post_id": "505c5cad-fe87-470d-b955-f1151b1e8bf0", "appeal_reason": "This is my writing style, which is formal and hence has less flair. My post was certainly written by me"}' \
-  | python3 -m json.tool
+Request
 
+    curl -s -X POST "http://localhost:8000/appeal" \
+      -H "Content-Type: application/json" \
+      -d '{"post_id": "505c5cad-fe87-470d-b955-f1151b1e8bf0", "appeal_reason": "This is my writing style, which is formal and hence has less flair. My post was certainly written by me"}' \
+      | python3 -m json.tool
 
-{
-    "appeal_author_id": "U004",
-    "appeal_id": "6816516a-c07b-404d-8834-2bc1f3894df5",
-    "appeal_reason": "This is my writing style, which is formal and hence has less flair. My post was certainly written by me",
-    "created": "2026-06-28T21:48:29.713338+00:00",
-    "post_id": "0611e36d-ffb6-4bd5-badd-fb9ac43b7689",
-    "status": "Under Review",
-    "updated": "2026-06-28T21:48:29.713338+00:00"
-}
+Response
+    {
+        "appeal_author_id": "U004",
+        "appeal_id": "6816516a-c07b-404d-8834-2bc1f3894df5",
+        "appeal_reason": "This is my writing style, which is formal and hence has less flair. My post was certainly written by me",
+        "created": "2026-06-28T21:48:29.713338+00:00",
+        "post_id": "0611e36d-ffb6-4bd5-badd-fb9ac43b7689",
+        "status": "Under Review",
+        "updated": "2026-06-28T21:48:29.713338+00:00"
+    }
 
 ### Rate Limiting
 
@@ -354,19 +356,22 @@ for i in $(seq 1 12); do
   curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8000/post \
     -H "Content-Type: application/json" \
     -d '{"content": "This is a test submission for rate limit testing purposes only.", "creator_id": "U001"}'
-done
-200
-200
-200
-200
-200
-429
-429
-429
-429
-429
-429
-429
+    
+Response
+
+    done
+    200
+    200
+    200
+    200
+    200
+    429
+    429
+    429
+    429
+    429
+    429
+    429
 
 After the 5th request, it starts timing out with a 429. In this case, the user has been rate-limited.
 
@@ -385,13 +390,16 @@ audit_id, created, post_content, transp_label, confidence_score,
 appeal_id, appeal_created, appeal_updated, appeal_status, appeal_reason
 ```
 
-
 #### Example log before and after an appeal
 
 ##### Before an Appeal
 
+Request
+
 curl -s -X GET http://localhost:8000/postLog \
   -H "Content-Type: application/json" \ | python3 -m json.tool
+
+Response
 
     {
         "appeal_created": null,
@@ -443,6 +451,8 @@ curl -s -X GET http://localhost:8000/postLog \
     }
 
 ##### After appeal
+
+Response
 
     {
         "appeal_created": "2026-06-28T21:48:29.713338+00:00",
@@ -527,10 +537,13 @@ certificate_id, creator_id, created, updated, status
 
 ##### Certification process
 
+Request
+
 curl -s -X POST http://localhost:8000/prov_certificate \
   -H "Content-Type: application/json" \
   -d '{"id": "U001", "name": "Alice Chen", "dob": "1985-03-12", "ssn": "123-45-6789", "age": 41}' | python3 -m json.tool       
 
+Response
 
 {
     "certificate_id": "ebad5417-96d7-4973-a238-5ca5d4415a7e",
@@ -541,13 +554,18 @@ curl -s -X POST http://localhost:8000/prov_certificate \
 }
 
 
-##### Post
+##### Post as a certified creator
+
+Request
+
 curl -s -X POST http://localhost:8000/post \
   -H "Content-Type: application/json" \
   -d '{
     "creator_id": "U001",
     "content": "Anime these days aren't focusing on the things that leave viewers in awe; they are basically optimizing for good looking characters and art, using old romantic tropes and flashy action sequences."
   }' | python3 -m json.tool
+
+Response
 
 {
     "post_content": "Anime these days aren't focusing on the things that leave viewers in awe; they are basically optimizing for good looking characters and art, using old romantic tropes and flashy action sequences.",
@@ -679,23 +697,22 @@ Over the course of testing with 4 sample posts, I had to modify the files severa
 Based on my tests I modified thresholds, score combination for each signal and used a mix of majority voting and weighted voting for the final confidence scoring.
 
 #### Appeals, Certification and Flask app workflows
-I used Claude Code to generate `appeals.py`, `db.py`, `app.py`, `provenance_certification.py` by providing Data models for Appeals, Certificate, Creator, Posts, Audit and the Architecture diagram from `planning.md`. 
+I used Claude Code to generate `appeals.py`, `db.py`, `app.py`, `provenance_certification.py` by providing Data models for Appeals, Certificate, Creator, Posts, Audit and the Architecture diagram from `planning.md`. I additionally had it generate some tests as well. 
 
-I additionally had it generate some tests as well. 
-During my testing, I had to modify the Data models to allow for joins with other tables in order to reduce the amount of data stored and limit to showing certain data through joins. Since the amount of data is small, this choice worked better for fast responses.
-(In production, Normalized data can make expensive joins when data grows)
+During my testing, I had to modify the Data models to allow for joins with other tables in order to reduce the amount of data stored and limit to showing certain data through joins. Since the amount of data is small, this choice worked better for fast responses.(In production, normalized data can make expensive joins when data grows)
 
-I also added error handling for the app as Claude Code did not add this consistently across all API endpoints.
-I also had Claude Code setup database writes to be asynchronous so that the main request was not constantly waiting for this.
+I also added error handling for the app as Claude Code did not add this consistently across all API endpoints. I also had it setup audit database writes to be asynchronous so that the main request was not blocked.
 
 ### Spec Reflections
 
-- By setting up the app early to test the first detection signal, this allowed me to test my signal thresholds and validate that the app flow was working. 
-This provided confidence in the overall flow and made it easier to make changes iteratively. This was one of the merits of the specification.
-- Using Test Driven development when testing all detection signals allowed me to calibrate my thresholds, figure out which signals worked and which didn't. This diverged from the specification in terms of having to go back to my planning and significantly redo some of the metrics that was used. This was a lesson to keep the initial signal detection simple so that iterating is easier later on, as calibration required results from testing.
+1. By setting up the app early to test the first detection signal, this allowed me to test my signal thresholds and validate that the app flow was working. This provided confidence in the overall flow and made it easier to make changes iteratively. This was one of the merits of the specification.
+
+2. Using Test Driven development when testing all detection signals allowed me to calibrate my thresholds, figure out which signals worked and which didn't. This diverged from the specification in terms of having to go back to my planning and significantly redo some of the metrics that was used. This was a lesson to keep the initial signal detection simple so that iterating is easier later on, as calibration required results from testing.
 
 ### Limitations
 
-- Statistical signals uses mean word length and punctuation variety instead of n-gram entropy and compression ratio as originally planned, it makes it less robust on short texts. Better code to handle different types of posts can have it work on all kinds of content.
-- Stylometric and statistical signals can get confused with informal text, leaving classification entirely to the LLM signal in those cases. Length and formality of text matters when making choices on which metrics to use.
-- Mock user database is hardcoded; no real identity verification.
+1. Statistical signals uses mean word length and punctuation variety instead of n-gram entropy and compression ratio as originally planned, it makes it less robust on short texts. Better code to handle different types of posts can have it work on all kinds of content.
+
+2. Stylometric and statistical signals can get confused with informal text, leaving classification entirely to the LLM signal in those cases. Length and formality of text matters when making choices on which metrics to use.
+
+3. Mock user database is hardcoded; no real identity verification.
